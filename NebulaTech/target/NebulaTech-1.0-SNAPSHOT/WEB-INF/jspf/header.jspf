@@ -1,0 +1,46 @@
+﻿<%@page import="model.Usuario"%>
+<%
+    Usuario usuarioMenu = (Usuario) session.getAttribute("usuarioLogado");
+    String contextoMenu = request.getContextPath();
+    boolean paginaAdminMenu = request.getRequestURI().contains("/admin/");
+%>
+<header class="header">
+  <div class="brand">
+    <div class="brand-mark">N</div>
+    <div>
+      <h1>NebulaTech</h1>
+      <p><%= paginaAdminMenu ? "Area administrativa" : "O upgrade no seu universo" %></p>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="<%= contextoMenu %>/index.jsp">Inicio</a>
+
+    <% if (paginaAdminMenu) { %>
+      <a href="<%= contextoMenu %>/carrinho.jsp">Carrinho</a>
+      <a href="<%= contextoMenu %>/admin/painel.jsp">Painel</a>
+      <a href="<%= contextoMenu %>/admin/produtos.jsp">Produtos</a>
+      <a href="<%= contextoMenu %>/admin/categorias.jsp">Categorias</a>
+      <a href="<%= contextoMenu %>/admin/pedidos.jsp">Pedidos</a>
+      <a href="<%= contextoMenu %>/admin/relatorios.jsp">Relatorios</a>
+      <a href="<%= contextoMenu %>/admin/usuarios.jsp">Usuarios</a>
+      <a href="<%= contextoMenu %>/minha-conta.jsp">Minha conta</a>
+      <a href="<%= contextoMenu %>/logout">Sair</a>
+    <% } else { %>
+      <% if (usuarioMenu == null) { %>
+        <a href="<%= contextoMenu %>/login.jsp">Login</a>
+        <a href="<%= contextoMenu %>/cadastro.jsp">Cadastro</a>
+      <% } %>
+      <% if (usuarioMenu != null && !usuarioMenu.isAdministrador()) { %>
+        <a href="<%= contextoMenu %>/minha-conta.jsp">Minha conta</a>
+      <% } %>
+      <a href="<%= contextoMenu %>/carrinho.jsp">Carrinho</a>
+      <% if (usuarioMenu != null && usuarioMenu.isAdministrador()) { %>
+        <a href="<%= contextoMenu %>/admin/painel.jsp">Admin</a>
+      <% } %>
+      <% if (usuarioMenu != null) { %>
+        <a href="<%= contextoMenu %>/logout">Sair</a>
+      <% } %>
+    <% } %>
+  </nav>
+</header>
