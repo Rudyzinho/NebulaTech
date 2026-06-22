@@ -574,6 +574,38 @@ public class VendaDAO {
         return dados;
     }
 
+    public List<Venda> relatorioComprasDetalhadas(LocalDate inicio, LocalDate fim) throws SQLException {
+        String sql = """
+                SELECT v.id, v.data_hora, v.usuario_id, COALESCE(v.status, 'PENDENTE') AS status,
+                       v.pix_token, COALESCE(u.nome, 'Cliente removido') AS usuario_nome, u.email AS usuario_email,
+                       COALESCE(SUM(vp.preco * vp.quantidade), 0) AS total
+                FROM venda v
+                LEFT JOIN usuario u ON u.id = v.usuario_id
+                LEFT JOIN venda_produto vp ON vp.venda_id = v.id
+                WHERE v.data_hora >= ? AND v.data_hora < ?
+                  AND COALESCE(v.status, 'PENDENTE') <> 'CANCELADO'
+                GROUP BY v.id, v.data_hora, v.usuario_id, v.status, v.pix_token, u.nome, u.email
+                ORDER BY v.data_hora DESC, v.id DESC
+                """;
+        List<Venda> vendas = new ArrayList<>();
+
+        try (Connection conexao = Conexao.conectar();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setObject(1, inicio.atStartOfDay());
+            ps.setObject(2, fim.plusDays(1).atStartOfDay());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Venda venda = mapearVenda(rs);
+                    venda.setItens(listarItens(venda.getId()));
+                    vendas.add(venda);
+                }
+            }
+        }
+
+        return vendas;
+    }
+
     private List<VendaProduto> listarItens(int vendaId) throws SQLException {
         String sql = """
                 SELECT vp.venda_id, vp.produto_id,

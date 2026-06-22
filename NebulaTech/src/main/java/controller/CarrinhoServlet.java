@@ -53,6 +53,8 @@ public class CarrinhoServlet extends HttpServlet {
 
         if ("produto".equals(destino) && produtoId > 0) {
             response.sendRedirect(request.getContextPath() + "/produto.jsp?id=" + produtoId);
+        } else if ("inicio".equals(destino)) {
+            response.sendRedirect(request.getContextPath() + "/index.jsp#produtos");
         } else {
             response.sendRedirect(request.getContextPath() + "/carrinho.jsp");
         }

@@ -46,6 +46,10 @@
         erroBanco = "Nao foi possivel conectar ao PostgreSQL. Confira usuario, senha e nome do banco em Conexao.java ou nas variaveis NEBULATECH_DB_URL, NEBULATECH_DB_USUARIO e NEBULATECH_DB_SENHA.";
     }
     NumberFormat moeda = NumberFormat.getCurrencyInstance(new Locale("pt", "BR"));
+    String erro = (String) session.getAttribute("erro");
+    String sucesso = (String) session.getAttribute("sucesso");
+    session.removeAttribute("erro");
+    session.removeAttribute("sucesso");
 %>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -53,7 +57,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NebulaTech | Inicio</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=20260601-3" />
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=20260617-1" />
 </head>
 <body data-page="home">
   <%@ include file="/WEB-INF/jspf/header.jspf" %>
@@ -109,6 +113,9 @@
         </div>
       </form>
 
+      <% if (erro != null) { %><p class="message"><%= erro %></p><% } %>
+      <% if (sucesso != null) { %><p class="message message-success"><%= sucesso %></p><% } %>
+
       <div class="products-grid">
         <% if (erroBanco != null) { %>
           <div class="box">
@@ -143,6 +150,15 @@
                 <p class="marketplace-stock"><%= produto.getQuantidade() > 0 ? produto.getQuantidade() + " em estoque" : "Sem estoque" %></p>
               </div>
             </a>
+            <form class="product-card-actions" action="carrinho" method="post">
+              <input type="hidden" name="acao" value="adicionar" />
+              <input type="hidden" name="produtoId" value="<%= produto.getId() %>" />
+              <input type="hidden" name="quantidade" value="1" />
+              <input type="hidden" name="destino" value="inicio" />
+              <button class="btn btn-primary w-full" type="submit" <%= produto.getQuantidade() <= 0 ? "disabled" : "" %>>
+                Adicionar ao carrinho
+              </button>
+            </form>
           </article>
         <% } %>
       </div>
@@ -154,6 +170,6 @@
     <p>Projeto academico de e-commerce | Programacao para Web I</p>
   </footer>
 
-  <script src="${pageContext.request.contextPath}/js/script.js?v=20260601-3"></script>
+  <script src="${pageContext.request.contextPath}/js/script.js?v=20260617-1"></script>
 </body>
 </html>

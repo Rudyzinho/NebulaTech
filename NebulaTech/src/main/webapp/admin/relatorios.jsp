@@ -9,20 +9,28 @@
 <%@page import="java.util.Map"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%
+    String erro = (String) session.getAttribute("erro");
+    String sucesso = (String) session.getAttribute("sucesso");
+    session.removeAttribute("erro");
+    session.removeAttribute("sucesso");
+
     LocalDate hoje = LocalDate.now();
     LocalDate inicio = hoje.withDayOfMonth(1);
     LocalDate fim = hoje;
 
-    try {
-        if (request.getParameter("inicio") != null && !request.getParameter("inicio").isBlank()) {
+    if (request.getParameter("inicio") != null && !request.getParameter("inicio").isBlank()) {
+        try {
             inicio = LocalDate.parse(request.getParameter("inicio"));
+        } catch (Exception e) {
+            inicio = hoje.withDayOfMonth(1);
         }
-        if (request.getParameter("fim") != null && !request.getParameter("fim").isBlank()) {
+    }
+    if (request.getParameter("fim") != null && !request.getParameter("fim").isBlank()) {
+        try {
             fim = LocalDate.parse(request.getParameter("fim"));
+        } catch (Exception e) {
+            fim = hoje;
         }
-    } catch (Exception e) {
-        inicio = hoje.withDayOfMonth(1);
-        fim = hoje;
     }
 
     if (fim.isBefore(inicio)) {
@@ -65,7 +73,11 @@
         <input id="fim" name="fim" type="date" value="<%= fim %>" />
       </div>
       <button class="btn btn-primary" type="submit">Atualizar relatorios</button>
+      <button class="btn btn-accent" type="submit" formaction="${pageContext.request.contextPath}/admin/relatorios-pdf" formmethod="get">Baixar PDF</button>
     </form>
+
+    <% if (erro != null) { %><p class="message"><%= erro %></p><% } %>
+    <% if (sucesso != null) { %><p class="message message-success"><%= sucesso %></p><% } %>
 
     <section class="box report-box">
       <h3>Total de compras por cliente</h3>

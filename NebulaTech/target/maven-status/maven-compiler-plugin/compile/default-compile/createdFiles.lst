@@ -3,6 +3,7 @@ dao\VendaDAO$1.class
 controller\FinalizarCompraServlet.class
 model\Usuario.class
 controller\AdminVendasDadosServlet.class
+controller\AdminRelatorioPdfServlet.class
 filter\AuthFilter.class
 model\Categoria.class
 model\VendaStatusHistorico.class
@@ -16,6 +17,7 @@ model\VendaProduto.class
 model\Venda.class
 controller\AdminPedidoServlet.class
 controller\LoginServlet.class
+controller\AdminRelatorioPdfServlet$EscritorPdf.class
 model\ProdutoImagem.class
 dao\VendaDAO.class
 dao\Conexao.class
